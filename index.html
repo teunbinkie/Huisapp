@@ -56,6 +56,7 @@
   --hidde: #f59e0b;
   --david: #8b5cf6;
   --teun: #06b6d4;
+  --samice: #84cc16;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -226,6 +227,7 @@ input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-colo
 .anys-tile.hidde { border-top: 4px solid var(--hidde); }
 .anys-tile.david { border-top: 4px solid var(--david); }
 .anys-tile.teun { border-top: 4px solid var(--teun); }
+.anys-tile.samice { border-top: 4px solid var(--samice); }
 .anys-tile-name { font-weight: 600; font-size: 16px; }
 .anys-tile-sub { font-size: 11px; color: var(--text-secondary); }
 
@@ -278,6 +280,7 @@ input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-colo
 .aanwezig-name.hidde { color: var(--hidde); }
 .aanwezig-name.david { color: var(--david); }
 .aanwezig-name.teun { color: var(--teun); }
+.aanwezig-name.samice { color: var(--samice); }
 .aanwezig-main { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow: hidden; }
 .toggle-group { display: flex; gap: 6px; }
 .toggle-btn { padding: 7px 8px; font-size: 15px; background: var(--card-alt); color: var(--fg); border: 1px solid var(--border); line-height: 1; }
@@ -460,6 +463,7 @@ input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-colo
 .whoami-choices button.hidde { border-color: var(--hidde); }
 .whoami-choices button.david { border-color: var(--david); }
 .whoami-choices button.teun { border-color: var(--teun); }
+.whoami-choices button.samice { border-color: var(--samice); }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -472,6 +476,7 @@ input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-colo
     <button class="hidde" data-person="Hidde"><img class="avatar avatar-md" src="images/hidde_sm.png" alt=""><span>Hidde</span></button>
     <button class="david" data-person="David"><img class="avatar avatar-md" src="images/david_sm.png" alt=""><span>David</span></button>
     <button class="teun" data-person="Teun"><img class="avatar avatar-md" src="images/teun_sm.png" alt=""><span>Teun</span></button>
+    <button class="samice" data-person="Samice"><img class="avatar avatar-md" src="images/samice_sm.png" alt=""><span>Samice</span></button>
   </div>
 </div>
 
@@ -654,7 +659,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const PEOPLE = ['Teun', 'Hidde', 'David', 'Boris']; // r0 index 0,1,2,3
+const PEOPLE = ['Teun', 'Hidde', 'David', 'Boris', 'Samice']; // eerste 4: r0 index 0,1,2,3 voor huistaken-rotatie; Samice doet niet mee aan de kamer-rotatie
 const ROOMS = ['Badkamer', 'Gangen', 'Keuken', 'Wc'];
 const ANCHOR = new Date(2026, 8, 7, 12, 0, 0); // maandag 7 sept 2026, 12:00 lokale tijd
 const ZWAKTE = { Boris: 'Gluten', Hidde: 'Knorren', David: 'Stabiele relaties', Teun: 'Hardlopen' };
@@ -1378,7 +1383,7 @@ function renderZwakte(){
     card.innerHTML = `
       <img class="avatar avatar-md" src="${avatarSrc(person,'sm')}" alt="">
       <div class="kryptonite-name">${person}</div>
-      <div class="kryptonite-value">Zwakte: ${ZWAKTE[person]}</div>
+      <div class="kryptonite-value">Zwakte: ${ZWAKTE[person] || 'nog in te vullen'}</div>
     `;
     grid.appendChild(card);
   });
@@ -1517,10 +1522,8 @@ function daysUntil(now, target){
 function parseDay(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
 
 const todayForEvents = new Date();
-const goldcupDate = getNextWeekday(todayForEvents, 4); // donderdag
 const BUILTIN_EVENTS = [
-  { id: 'ludoween-2026', name: 'Ludoween', date: '2026-11-28', builtin: true },
-  { id: `goldcup-${fmtDate(goldcupDate)}`, name: 'Gold Cup GCHC', date: fmtDate(goldcupDate), sub: 'Deze donderdag', logo: 'images/logos/gchc.png', builtin: true }
+  { id: 'ludoween-2026', name: 'Ludoween', date: '2026-11-28', builtin: true }
 ];
 const eventsCol = collection(db, 'events');
 const eventList = document.getElementById('eventList');
@@ -1607,7 +1610,7 @@ document.getElementById('eventSaveBtn').addEventListener('click', saveEvent);
 eventNameInput.addEventListener('keypress', e => { if (e.key === 'Enter') saveEvent(); });
 
 /* ---------- Wie trekt de bak (rad) ---------- */
-const WHEEL_COLORS = { Teun: '#06b6d4', Hidde: '#f59e0b', David: '#8b5cf6', Boris: '#ec4899' };
+const WHEEL_COLORS = { Teun: '#06b6d4', Hidde: '#f59e0b', David: '#8b5cf6', Boris: '#ec4899', Samice: '#84cc16' };
 const wheel = document.getElementById('wheel');
 (function drawWheel(){
   const cx = 120, cy = 120, r = 116;
