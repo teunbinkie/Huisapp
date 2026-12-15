@@ -1523,7 +1523,8 @@ function parseDay(s){ const [y,m,d] = s.split('-').map(Number); return new Date(
 
 const todayForEvents = new Date();
 const BUILTIN_EVENTS = [
-  { id: 'ludoween-2026', name: 'Ludoween', date: '2026-11-28', builtin: true }
+  { id: 'ludoween-2026', name: 'Ludoween', date: '2026-11-28', builtin: true },
+  { id: 'sinterklaas-noord-2026', name: 'Sinterklaas Noord', date: '2026-12-15', builtin: true, defaultGoing: true }
 ];
 const eventsCol = collection(db, 'events');
 const eventList = document.getElementById('eventList');
@@ -1532,7 +1533,7 @@ let eventDocs = {};
 function renderEvents(){
   const todayKey = fmtDate(new Date());
   const all = [
-    ...BUILTIN_EVENTS.map(e => ({ ...e, going: eventDocs[e.id]?.going || {} })),
+    ...BUILTIN_EVENTS.map(e => ({ ...e, going: eventDocs[e.id]?.going || (e.defaultGoing ? Object.fromEntries(PEOPLE.map(p => [p, true])) : {}) })),
     ...Object.entries(eventDocs)
       .filter(([, d]) => d.name && d.date)
       .map(([id, d]) => ({ id, name: d.name, date: d.date, author: d.author, going: d.going || {} }))
